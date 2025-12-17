@@ -1,0 +1,248 @@
+# FORKBOMB SCANNER PATTERNS
+# Comprehensive list of patterns for detecting forkbombs in files
+# Format: One pattern per line, ready for grep/scanner integration
+# Last Updated: 2025-12-17
+
+# ============================================
+# BASH/SH FORKBOMBS
+# ============================================
+
+# Classic bash forkbomb and variations
+:\(\)\{.*:\|:.*\}
+:\(\).*:\|:.*&
+\.\(\).*\.\|\..*&
+bomb\(\).*bomb.*\|.*bomb
+fork\(\).*fork.*\|.*fork
+
+# Self-executing script
+\$0.*&.*\$0
+bash.*\$0.*&.*bash.*\$0
+
+# Infinite loop spawning
+while.*true.*do.*\$0.*&.*done
+while.*:.*do.*\$0.*&.*done
+for\(\(;;\)\).*\$0.*&
+
+# ============================================
+# WINDOWS BATCH FORKBOMBS
+# ============================================
+
+# Classic Windows batch
+%0\|%0
+@%0\|%0
+
+# Loop-based batch
+:.*\nstart.*%0.*\ngoto
+:loop.*start.*%0
+:s.*start.*%0.*goto.*s
+
+# Start command variants
+start.*"".*%0.*&.*%0
+start.*%~f0.*&.*%~f0
+
+# ============================================
+# POWERSHELL FORKBOMBS
+# ============================================
+
+# Infinite process spawn
+while\s*\(\s*\$true\s*\)\s*\{\s*Start-Process
+while\s*\(\s*1\s*\)\s*\{\s*Start-Process
+for\s*\(\s*;;\s*\)\s*\{\s*Start-Process
+
+# Recursive function
+function.*\{.*\1;.*\1.*\};.*\1
+function.*bomb.*\{.*bomb.*bomb
+
+# Job-based
+while.*Start-Job
+
+# ============================================
+# PYTHON FORKBOMBS
+# ============================================
+
+# os.fork() patterns
+import\s+os.*while.*os\.fork\(\)
+from\s+os\s+import\s+fork.*while.*fork\(\)
+os\.fork\(\).*and.*os\.fork\(\)
+__import__\('os'\)\.fork\(\)
+
+# multiprocessing patterns
+import\s+multiprocessing.*while.*Process.*start\(\)
+from\s+multiprocessing\s+import\s+Process.*while.*start\(\)
+
+# subprocess patterns
+import\s+subprocess.*while.*Popen
+from\s+subprocess\s+import\s+Popen.*while
+
+# ============================================
+# C/C++ FORKBOMBS
+# ============================================
+
+# fork() in loops
+while\s*\(\s*1\s*\)\s*fork\s*\(\)
+for\s*\(\s*;;\s*\)\s*fork\s*\(\)
+main\s*\(\s*\)\s*\{.*fork\(\).*\}
+
+# Recursive fork
+void.*\(\).*\{.*fork\(\).*\1\(\)
+fork\(\)\s*\|\|\s*fork\(\)
+fork\(\)\s*&&\s*fork\(\)
+
+# ============================================
+# JAVA FORKBOMBS
+# ============================================
+
+# Runtime.exec patterns
+while\s*\(\s*true\s*\).*Runtime\.getRuntime\(\)\.exec
+for\s*\(\s*;;\s*\).*Runtime\.getRuntime\(\)\.exec
+
+# ProcessBuilder patterns
+while\s*\(\s*true\s*\).*new\s+ProcessBuilder.*start\(\)
+for\s*\(\s*;;\s*\).*ProcessBuilder.*start\(\)
+
+# ============================================
+# PERL FORKBOMBS
+# ============================================
+
+fork\s+while\s+fork
+fork\(\)\s*while\s+fork\(\)
+fork\s*&&\s*fork\s+while
+while\s*\(\s*1\s*\)\s*\{\s*fork
+
+# ============================================
+# RUBY FORKBOMBS
+# ============================================
+
+loop\s*\{\s*fork
+while\s+true\s*;\s*fork
+fork\s+while\s+fork
+Process\.fork\s+while
+
+# ============================================
+# PHP FORKBOMBS
+# ============================================
+
+while\s*\(\s*1\s*\)\s*\{\s*pcntl_fork
+for\s*\(\s*;;\s*\)\s*pcntl_fork
+while\s*\(\s*true\s*\)\s*pcntl_fork
+while.*exec\s*\(.*php.*\$_SERVER
+while.*shell_exec.*php.*__FILE__
+
+# ============================================
+# JAVASCRIPT/NODE.JS FORKBOMBS
+# ============================================
+
+# child_process.fork patterns
+require\s*\(\s*['"]child_process['"]\s*\)\.fork\s*\(\s*__filename
+while.*require.*child_process.*fork.*__filename
+setInterval.*require.*child_process.*fork
+
+# spawn patterns
+require.*child_process.*spawn.*node.*__filename
+while.*spawn.*node.*__filename
+
+# ============================================
+# GO FORKBOMBS
+# ============================================
+
+for\s*\{\s*exec\.Command.*Start\(\)
+for\s*\{\s*Command.*Start\(\)
+func\s+main\s*\(\s*\)\s*\{.*go\s+main\(\)
+
+# ============================================
+# RUST FORKBOMBS
+# ============================================
+
+loop\s*\{\s*Command::new.*spawn
+loop\s*\{\s*std::process::Command
+
+# ============================================
+# OTHER LANGUAGES
+# ============================================
+
+# Haskell
+forkProcess\s+main\s*>>\s*main
+
+# Lua
+while\s+true\s+do\s+os\.execute
+while\s+1\s+do\s+os\.execute
+
+# R
+while\s*\(\s*TRUE\s*\)\s*\{\s*system
+repeat\s*\{\s*system
+
+# Scala
+while\s*\(\s*true\s*\).*Runtime\.getRuntime\.exec
+
+# Kotlin
+while\s*\(\s*true\s*\).*Runtime\.getRuntime\(\)\.exec
+while\s*\(\s*true\s*\).*ProcessBuilder.*start
+
+# Swift
+while\s+true\s*\{.*Process\(\)\.launch
+
+# Objective-C
+while\s*\(\s*1\s*\).*NSTask.*launchedTask
+
+# ============================================
+# ASSEMBLY FORKBOMBS
+# ============================================
+
+# x86 fork syscall
+mov\s+eax\s*,\s*2.*int\s+0x80.*jmp
+mov\s+eax\s*,\s*2.*int\s+80h.*jmp
+
+# x86-64 fork syscall
+mov\s+rax\s*,\s*57.*syscall.*jmp
+
+# ============================================
+# OBFUSCATED PATTERNS
+# ============================================
+
+# Base64 encoded
+eval.*echo.*base64.*-d
+\$\(echo.*base64.*-d\)
+Oigpeyg6fDomIH07Ogo=
+
+# Hex encoded
+\\x3a\\x28\\x29\\x7b.*\\x3a\\x7c\\x3a
+eval.*printf.*\\x3a\\x28
+
+# ============================================
+# INFRASTRUCTURE FORKBOMBS
+# ============================================
+
+# Docker
+docker\s+run.*docker\s+run
+while.*docker\s+run.*-d
+
+# Kubernetes
+kubectl\s+run.*kubectl\s+run
+while.*kubectl\s+run
+
+# Makefile
+\$\(MAKE\).*&.*\$\(MAKE\)
+make.*&.*make
+
+# Cron
+\*.*\*.*\*.*\*.*\*.*:\(\)
+
+# Systemd
+ExecStart=.*:\(\).*:\|:
+
+# ============================================
+# GENERIC DANGEROUS PATTERNS
+# ============================================
+
+# Function calling itself recursively with fork
+\w+\(\).*\{.*fork.*\1\(\)
+
+# Infinite loops with process creation
+while\s*\(\s*(?:1|true|TRUE)\s*\).*(?:fork|exec|spawn|Process|start)
+for\s*\(\s*;;\s*\).*(?:fork|exec|spawn|Process|start)
+
+# Self-replication patterns
+\$0.*&.*\$0
+%0.*\|.*%0
+__filename.*fork
+__FILE__.*exec
